@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Middle Number Finder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #e9f7e9;
+            display: none;
+        }
+        .error {
+            color: #d32f2f;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Middle Number Finder</h1>
+        <div class="input-group">
+            <label for="number1">First Number:</label>
+            <input type="number" id="number1" step="any" placeholder="Enter a number">
+        </div>
+        <div class="input-group">
+            <label for="number2">Second Number:</label>
+            <input type="number" id="number2" step="any" placeholder="Enter another number">
+        </div>
+        <button onclick="findMiddleNumbers()">Find Middle Numbers</button>
+        
+        <div id="error" class="error"></div>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function findMiddleNumbers() {
+            // Get input values
+            const num1 = parseFloat(document.getElementById('number1').value);
+            const num2 = parseFloat(document.getElementById('number2').value);
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('error');
+            
+            // Reset displays
+            resultDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            // Validate inputs
+            if (isNaN(num1) || isNaN(num2)) {
+                errorDiv.textContent = 'Please enter valid numbers in both fields.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Determine min and max
+            const min = Math.min(num1, num2);
+            const max = Math.max(num1, num2);
+            
+            // Calculate middle number(s)
+            let resultText = '';
+            
+            if (min === max) {
+                resultText = `The numbers are equal (${min}), so there is no middle number between them.`;
+            } else {
+                const difference = max - min;
+                
+                if (difference < 2) {
+                    resultText = `There are no whole numbers between ${min} and ${max}.`;
+                } else {
+                    // Calculate all whole numbers between min and max
+                    const numbersBetween = [];
+                    for (let i = Math.floor(min) + 1; i < max; i++) {
+                        numbersBetween.push(i);
+                    }
+                    
+                    if (numbersBetween.length === 0) {
+                        resultText = `There are no whole numbers between ${min} and ${max}.`;
+                    } else if (numbersBetween.length === 1) {
+                        resultText = `The middle number between ${min} and ${max} is: ${numbersBetween[0]}`;
+                    } else {
+                        // Find the middle number(s)
+                        const middleIndex = Math.floor(numbersBetween.length / 2);
+                        
+                        if (numbersBetween.length % 2 === 1) {
+                            // Odd number of elements - one middle number
+                            resultText = `The middle number between ${min} and ${max} is: ${numbersBetween[middleIndex]}`;
+                        } else {
+                            // Even number of elements - two middle numbers
+                            resultText = `The middle numbers between ${min} and ${max} are: ${numbersBetween[middleIndex - 1]} and ${numbersBetween[middleIndex]}`;
+                        }
+                    }
+                }
+                
+                // Add the exact midpoint for decimal numbers
+                const midpoint = (min + max) / 2;
+                if (!Number.isInteger(min) || !Number.isInteger(max) || min % 1 !== 0 || max % 1 !== 0) {
+                    resultText += `<br>The exact midpoint is: ${midpoint}`;
+                }
+            }
+            
+            // Display result
+            resultDiv.innerHTML = resultText;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
